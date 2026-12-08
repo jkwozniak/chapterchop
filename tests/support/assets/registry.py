@@ -25,6 +25,7 @@ class AudioAsset(TestAsset):
     TONE_440HZ_1S_STEREO_MP3 = "audio/tone/tone440_1s_stereo.mp3"
     TONE_440HZ_10S_MONO_WAV = "audio/tone/tone440_10s_mono.wav"
     TONE_440HZ_10S_MONO_MP3 = "audio/tone/tone440_10s_mono.mp3"
+    # TONE_4_PARTS_OF_DISTINCT_FREQUENCIES_MONO_WAV #TODO: comment with details about frequencies
 
     CORRUPTED_WAV = "audio/corrupted/corrupted.wav"
     CORRUPTED_MP3 = "audio/corrupted/corrupted.mp3"
@@ -34,6 +35,7 @@ class ClfAsset(TestAsset):
     VALID_TIMESTAMPS_ONLY = "clf/valid/timestamps_only.clf"
     VALID_TIMESTAMPS_WITH_TITLES = "clf/valid/timestamps_with_titles.clf"
     VALID_UNICODE_CHARS_TITLE = "clf/valid/unicode_chars_title.clf"
+    # VALID_4_PARTS_OF_DISTINCT_FREQUENCIES
 
     INVALID_EMPTY_FILE = "clf/invalid/empty_file.clf"
     INVALID_EMPTY_LINE = "clf/invalid/empty_line.clf"
