@@ -1,12 +1,12 @@
 # Test case description format
 
-To ensure consistency, clarity, and traceability throughout the project, all test scenarios should be described in the same way. 
+To ensure consistency, clarity, and traceability throughout the project, all test scenarios should be described in the same way.
 When adding descriptions of new test scenarios, use the template below and fill it out according to the provided guidelines.
 
 ```markdown
 ### <ID> — <Title>
 
-#### Objective 
+#### Objective
 
  - <What behavior or contract is being verified and why?>
 
@@ -73,7 +73,7 @@ When adding descriptions of new test scenarios, use the template below and fill 
 
 ### INT_002 — CLF based splitting
 
-#### Objective 
+#### Objective
 
  - Verify a simple workflow that splits audio based on a CLF file.
 
@@ -86,7 +86,7 @@ When adding descriptions of new test scenarios, use the template below and fill 
  - A 4-second WAV audio file consisting of four consecutive
 1-second sections, each containing a distinct frequency
 (`AudioAsset.TONE_4_PARTS_OF_DISTINCT_FREQUENCIES_MONO_WAV`)
- - A corresponding CLF file 
+ - A corresponding CLF file
 (`ClfAsset.VALID_4_PARTS_OF_DISTINCT_FREQUENCIES`)
 
 #### Workflow
@@ -115,7 +115,7 @@ When adding descriptions of new test scenarios, use the template below and fill 
 
 ### E2E-001 — Default equal splitting
 
-#### Objective 
+#### Objective
 
  - Verify that a user can split an audio file using the default CLI behaviour.
 
@@ -147,7 +147,7 @@ ___
 
 ### E2E-002 — Explicit equal splitting
 
-#### Objective 
+#### Objective
 
  - Verify that a user can specify the requested number of output parts through the CLI.
 
@@ -179,7 +179,7 @@ ___
 
 ### E2E-003 — CLF-based splitting
 
-#### Objective 
+#### Objective
 
  - Verify that a user can split an audio file using a CLF chapter definition through the CLI.
 
@@ -192,7 +192,7 @@ ___
   - A 4-second WAV audio file consisting of four consecutive
 1-second sections, each containing a distinct frequency
 (`AudioAsset.TONE_4_PARTS_OF_DISTINCT_FREQUENCIES_MONO_WAV`)
- - A corresponding CLF file 
+ - A corresponding CLF file
 (`ClfAsset.VALID_4_PARTS_OF_DISTINCT_FREQUENCIES`)
 
 #### Workflow

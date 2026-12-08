@@ -23,9 +23,9 @@ Tests use representative input data, including actual audio files and CLF files,
 
 ## 3. Test Types
 
-Chapterchop uses three complementary levels of automated testing: 
-- **Unit Tests** 
-- **Integration Tests** 
+Chapterchop uses three complementary levels of automated testing:
+- **Unit Tests**
+- **Integration Tests**
 - **End-to-End Tests**
 
 ### 3.1. Unit Tests
@@ -53,7 +53,7 @@ Due to their simplicity and direct connection to the implementation, unit tests 
 
 `<function_name>_<behavior>_<scenario>`
 
-For example, a test inside `tests/unit/analyzers/even_split/test_even_split_analyzer.py` named: `test_init_raises_value_error_for_non_positive_parts` verifies that the `init` function of the `EvenSplitAnalyzer` component raises a `ValueError` if a non-positive number is passed as the `parts` argument.  
+For example, a test inside `tests/unit/analyzers/even_split/test_even_split_analyzer.py` named: `test_init_raises_value_error_for_non_positive_parts` verifies that the `init` function of the `EvenSplitAnalyzer` component raises a `ValueError` if a non-positive number is passed as the `parts` argument.
 
 However, integration and E2E tests are more complex and require precise definitions. For this reason, individual test cases are described in the form of test scenario definitions.
 
@@ -61,7 +61,7 @@ Test scenarios describe the expected behavior and the conditions under which it 
 
 ### 4.1. Scenario Definitions
 
-Test scenarios identify the behavior being verified, relevant input conditions, and expected results.  
+Test scenarios identify the behavior being verified, relevant input conditions, and expected results.
 Definitions are described in a consistent manner, following the simple test case specification format (which is defined rather as a template to be used than as a set of strict rules). Both the format description and the test scenarios are stored in: [docs/testing/test-scenarios.md](https://github.com/jkwozniak/chapterchop/blob/main/docs/testing/test-scenarios.md).
 
 
