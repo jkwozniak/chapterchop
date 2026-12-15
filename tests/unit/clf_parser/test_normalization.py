@@ -4,6 +4,7 @@
 import textwrap
 
 import pytest
+from support.assets.path_resolver import resolve
 from support.assets.registry import ClfAsset
 from support.factories.clf_texts import (
     make_invalid_trailing_whitespace_text,
@@ -84,9 +85,8 @@ def test_parse_text_produces_same_chapter_lists_for_equivalent_clfs(
 @pytest.mark.unit
 def test_parse_text_preserves_unicode_titles(
     parser: ClfParser,
-    clf_asset,
 ) -> None:
-    asset_path = clf_asset(ClfAsset.VALID_UNICODE_CHARS_TITLE)
+    asset_path = resolve(ClfAsset.VALID_UNICODE_CHARS_TITLE)
     text = asset_path.read_text(encoding="utf-8")
 
     result = parser.parse_text(text)

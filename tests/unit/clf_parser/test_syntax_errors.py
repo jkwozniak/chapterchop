@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Jan Woźniak
 
 import pytest
+from support.assets.path_resolver import resolve
 from support.assets.registry import ClfAsset
 from support.factories.clf_texts import (
     make_invalid_leading_whitespace_text,
@@ -22,9 +23,8 @@ def parser() -> ClfParser:
 @pytest.mark.unit
 def test_parse_text_rejects_empty_input(
     parser: ClfParser,
-    clf_asset,
 ) -> None:
-    asset_path = clf_asset(ClfAsset.INVALID_EMPTY_FILE)
+    asset_path = resolve(ClfAsset.INVALID_EMPTY_FILE)
     text = asset_path.read_text(encoding="utf-8")
 
     with pytest.raises(ClfParserError):
@@ -34,9 +34,8 @@ def test_parse_text_rejects_empty_input(
 @pytest.mark.unit
 def test_parse_text_rejects_blank_line(
     parser: ClfParser,
-    clf_asset,
 ) -> None:
-    asset_path = clf_asset(ClfAsset.INVALID_EMPTY_LINE)
+    asset_path = resolve(ClfAsset.INVALID_EMPTY_LINE)
     text = asset_path.read_text(encoding="utf-8")
 
     with pytest.raises(ClfParserError):
@@ -46,9 +45,8 @@ def test_parse_text_rejects_blank_line(
 @pytest.mark.unit
 def test_parse_text_rejects_invalid_line(
     parser: ClfParser,
-    clf_asset,
 ) -> None:
-    asset_path = clf_asset(ClfAsset.INVALID_INCORRECT_LINE)
+    asset_path = resolve(ClfAsset.INVALID_INCORRECT_LINE)
     text = asset_path.read_text(encoding="utf-8")
 
     with pytest.raises(ClfParserError):

@@ -3,13 +3,12 @@
 
 from collections.abc import Callable
 
-import pytest
 from support.factories.audio_data import (
     make_pydub_audio_data,
 )
 from support.fixtures.helpers import simple_parametrized_fixture_factory
 
-from chapterchop.audio_data import AudioData, PydubAudioData
+from chapterchop.audio_data import AudioData
 
 AudioDataFactory = Callable[[], AudioData]
 
@@ -29,8 +28,3 @@ audio_data = simple_parametrized_fixture_factory(
 writable_audio_data = simple_parametrized_fixture_factory(
     WRITABLE_AUDIO_DATA_FACTORIES,
 )
-
-
-@pytest.fixture
-def pydub_audio_data() -> PydubAudioData:
-    return make_pydub_audio_data()

@@ -10,6 +10,9 @@ from pydub.exceptions import (
 )
 from support.assets.path_resolver import resolve
 from support.assets.registry import AudioAsset
+from support.factories.audio_data import (
+    make_pydub_audio_data,
+)
 from support.fakes.pydub_segments import (
     FailingExportSegment,
     FailingSliceSegment,
@@ -17,6 +20,12 @@ from support.fakes.pydub_segments import (
 
 from chapterchop.audio_data import PydubAudioData
 from chapterchop.exceptions import AudioBackendError
+
+
+@pytest.fixture
+def pydub_audio_data() -> PydubAudioData:
+    return make_pydub_audio_data()
+
 
 # ============================================================
 # GENERAL CONTRACT COMPLIANCE

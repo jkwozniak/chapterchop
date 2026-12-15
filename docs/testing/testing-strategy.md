@@ -51,7 +51,7 @@ They exercise complete application workflows through the public CLI and verify o
 
 Due to their simplicity and direct connection to the implementation, unit tests do not include additional descriptions; their behavior is described directly in the code through the name of the test function, which follows a consistent structure:
 
-`<function_name>_<behavior>_<scenario>`
+`test_<function_name>_<behavior>_<scenario>`
 
 For example, a test inside `tests/unit/analyzers/even_split/test_even_split_analyzer.py` named: `test_init_raises_value_error_for_non_positive_parts` verifies that the `init` function of the `EvenSplitAnalyzer` component raises a `ValueError` if a non-positive number is passed as the `parts` argument.
 
@@ -112,6 +112,4 @@ The workflow includes:
 
 ## 8. Test Architecture
 
-The overall test architecture, including test levels, their responsibilities, and relationships to the project architecture, is described in:
-
-**TODO:** Add a link to the test architecture documentation.
+The overall test architecture, including test types, their responsibilities, reusable test infrastructure, static test assets and development guidelines, is described in: [docs/architecture.md](https://github.com/jkwozniak/chapterchop/blob/main/docs/architecture.md).
