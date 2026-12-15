@@ -473,52 +473,38 @@ The project uses `pytest` as the primary framework for automated testing.
 The test suite is organized to clearly separate:
 
 * reusable testing infrastructure,
-* static test resources,
-* test case definitions.
+* static test resources (assets),
+* unit tests,
+* integration tests,
+* end-to-end functional tests.
 
+The testing strategy and test scenarios for integration and end-to-end tests are documented in `docs/testing/`.
 
 Simplified test directory tree:
 
 ```
-tests/
-├── analyzers/
-│   ├── contract/
-│   ├── even_split/
-│   └── chapter_list/
-├── audio_data/
-│   ├── contract/
-│   └── pydub/
-├── cutters/
-│   ├── contract/
-│   └── simple/
-├── writers/
-│   ├── contract/
-│   └── directory/
-├── clf_parser/
-│   ├── test_parse_success.py
-│   ├── test_parse_file.py
-│   ├── test_syntax_errors.py
-│   └── ...
-├── cli/
-│   ├── test_parser.py
-│   └── test_commands.py
-├── assets/
-│   ├── audio/
-│   │   ├── corrupted/
-│   │   ├── silence/
-│   │   └── tone/
-│   └── clf/
-│       ├── invalid/
-│       └── valid/
-└── support/
-    ├── fixtures/
-    ├── factories/
-    ├── fakes/
-    ├── stubs/
-    └── assets/
+tests
+├── assets           # static test resources
+│   ├── audio
+│   └── clf
+├── e2e              # end-to-end functional tests
+├── integration      # integration tests
+├── support          # reusable testing infrastructure
+│   ├── assets
+│   ├── factories
+│   ├── fakes
+│   ├── fixtures
+│   └── stubs
+└── unit             # unit tests
+    ├── analyzers
+    ├── audio_data
+    ├── clf_parser
+    ├── cli
+    ├── cutters
+    └── writers
 ```
 
-## Test Infrastructure
+## Testing Infrastructure
 
 Reusable testing utilities are stored in `tests/support/`.
 This directory contains helper code shared across multiple test modules, including:
@@ -530,7 +516,7 @@ This directory contains helper code shared across multiple test modules, includi
 * assets registry,
 * and other reusable testing utilities.
 
-`tests/support` contains executable test support code only.
+`tests/support/` contains executable test support code only.
 
 
 ## Test Assets
@@ -539,28 +525,37 @@ Static files used during testing are stored in `tests/assets/`.
 This directory is intended for non-code resources such as:
 
 * sample audio files,
+* sample CLF files,
 * corrupted media files,
 * expected output data,
 * and other filesystem-based test resources.
 
-The `tests/assets` directory stores static data, while `tests/support/assets` contains a registry of all available assets in the form of Enum classes (`registry.py`) with a simple path resolver (`path_resolver.py`).
+The `tests/assets/` directory stores static data, while `tests/support/assets/` contains a registry of all available assets in the form of Enum classes (`registry.py`) with a simple path resolver (`path_resolver.py`).
 
 
-## Test Structure
+## Unit Tests
 
-Test cases themselves are grouped by component and test type.
-The project distinguishes between:
+Unit tests verify individual components in isolation. They should verify all defined behaviors of a given component.  
 
-* contract tests, which verify compliance with protocol-level guarantees,
-* and implementation tests, which verify behavior specific to a concrete implementation.
+Unit tests are grouped by component and divided into two types:
+
+* **contract tests**, which verify compliance with protocol-level guarantees
+* **implementation tests**, which verify behavior specific to a concrete implementation
 
 This is reflected in the directory tree (conceptual scheme):
 ```
-tests/
-└── <component>/
-    ├── contract/
-    └── <implementation>/
+tests
+└── unit
+    └── <component>
+        ├── contract
+        └── <implementation>
 ```
+
+Each individual feature or behavior of a component is verified using a separate test, the name of which describes the test case according to the following structure:
+
+`test_<function_name>_<behavior>_<scenario>`
+
+For example, a test inside `tests/unit/analyzers/even_split/test_even_split_analyzer.py` named: `test_init_raises_value_error_for_non_positive_parts` verifies that the `__init__` function of the `EvenSplitAnalyzer` component raises a `ValueError` if a non-positive number is passed as the `parts` argument.
 
 ## Contract vs Implementation testing
 
@@ -578,23 +573,38 @@ Because most protocol semantics are expressed exclusively through docstrings, **
 
 **Note:** The `AudioData` protocol intentionally exposes only a minimal behavioral surface. Contract tests therefore validate only protocol-visible semantics, while backend-specific audio representation details are verified at the implementation level.
 
-Contract tests for a given component are defined in the file: `tests/plural-component-name/contract/test_component-name_contract.py` (for instance: `tests/analyzers/contract/test_analyzer_contract.py` for the `Analyzer` component).
-Parametrized fixtures, stored in `tests/support/fixtures/plural-component-name.py` (for instance: `tests/support/fixtures/analyzers.py`), are used to automatically apply contract test cases to all registered implementations. These fixtures use the component factories defined in `tests/support/factories/plural-component-name.py` (for instance: `tests/support/factories/analyzers.py`), which provide a unified instantiation interface across all implementations (see example below).
-A given implementation is included in contract tests (and thus registered as available) by adding its factory function to the `COMPONENT-NAME_FACTORIES` list in the `tests/support/fixtures/plural-component-name.py` (see example below).
+Contract tests for a given component are defined in the file: 
+
+`tests/unit/plural-component-name/contract/test_component-name_contract.py` 
+
+(for instance: `tests/unit/analyzers/contract/test_analyzer_contract.py` for the `Analyzer` component).
+
+Parametrized pytest fixtures, stored in:
+
+`tests/support/fixtures/plural-component-name.py` (for instance: `tests/support/fixtures/analyzers.py`)  
+
+are used to automatically apply contract test cases to all registered implementations.  
+These fixtures use the component factories defined in:
+
+`tests/support/factories/plural-component-name.py` (for instance: `tests/support/factories/analyzers.py`) 
+
+which provide a unified instantiation interface for given component across all implementations (see example below). 
+
+A given implementation is included in contract tests (and thus registered as available) by adding its factory function to the `COMPONENT-NAME_FACTORIES` list in the `tests/support/fixtures/plural-component-name.py` (see example below).  
 To avoid code redundancy, simple contract fixtures are typically generated from parametrized factory helpers (`tests/support/fixtures/helpers.py`). Implementations requiring pytest-managed runtime resources define their fixtures explicitly instead.
 
 
 **Example - `Analyzer` component:**
 
-| Role                              | File                                                 |
-|-----------------------------------|------------------------------------------------------|
-| Component contract                | `chapterchop/analyzers/base.py`                      |
-| Contract tests                    | `tests/analyzers/contract/test_analyzer_contract.py` |
-| Fixtures and factory list         | `tests/support/fixtures/analyzers.py`                |
-| Component factory implementations | `tests/support/factories/analyzers.py`               |
-| Fixture helpers                   | `tests/support/fixtures/helpers.py`                  |
+| Role                              | File                                                      |
+|-----------------------------------|-----------------------------------------------------------|
+| Component contract                | `chapterchop/analyzers/base.py`                           |
+| Contract tests                    | `tests/unit/analyzers/contract/test_analyzer_contract.py` |
+| Fixtures and factory list         | `tests/support/fixtures/analyzers.py`                     |
+| Component factory implementations | `tests/support/factories/analyzers.py`                    |
+| Fixture helpers                   | `tests/support/fixtures/helpers.py`                       |
 
-`Analyzer` fixture definition (`tests/support/fixtures/analyzers.py`):
+`Analyzer` component fixture definition (`tests/support/fixtures/analyzers.py`):
 ```
 analyzer = simple_parametrized_fixture_factory(
     ANALYZER_FACTORIES,
@@ -609,22 +619,38 @@ ANALYZER_FACTORIES: list[AnalyzerFactory] = [
 ```
 In the example above:
 * `analyzer` - a fixture name
-* `simple_parametrized_fixture_factory` - helper fixture factory (common for various components)
-* `make_chapter_list_analyzer`, `make_even_split_analyzer` - component factories for particular `Analyzer` implementations.
+* `simple_parametrized_fixture_factory` - helper fixture factory (common for various components) used to generate component fixtures based on simple, zero-argument component factories (defined in `tests/support/fixtures/helpers.py`)
+* `make_chapter_list_analyzer`, `make_even_split_analyzer` - component factories for particular `Analyzer` implementations (defined in `tests/support/factories/analyzers.py`)
+
+A fixture defined in this way is made available for component contract tests by exposing it inside the `tests/unit/analyzers/contract/conftest.py` file:
+```
+from support.fixtures.analyzers import analyzer
+
+__all__ = ["analyzer"]
+```
+As a result, for all contract tests defined in the `tests/unit/analyzers/contract/test_analyzer_contract.py` that use the `analyzer` fixture, pytest automatically creates separate test cases for all registered implementations of the `Analyzer` component (in this case, for the `ChapterListAnalyzer` and `EvenSplitAnalyzer` instances).
 
 
 ### Implementation tests
 
-Implementation-specific tests should be stored in: `tests/plural-component-name/implementation-name/test_implementation-name_component-name.py` (for instance: `tests/analyzers/even_split/test_even_split_analyzer.py`).
-The implementation-specific component fixture is typically defined in the `tests/support/fixtures/plural-component-name.py` (for instance: `tests/support/fixtures/analyzers.py`). However, when the fixture is only a wrapper for the constructor call, it could be placed directly in the test file.
+Implementation-specific tests should be stored in: 
+
+`tests/unit/plural-component-name/implementation-name/test_implementation-name_component-name.py` 
+
+(for instance: `tests/unit/analyzers/even_split/test_even_split_analyzer.py`).  
+The implementation-specific component fixture is typically defined in the: 
+
+`tests/support/fixtures/plural-component-name.py` (for instance: `tests/support/fixtures/analyzers.py`).  
+
+However, when the fixture is only a wrapper for the constructor call, it could be placed directly in the test file.
 
 **Example - `EvenSplitAnalyzer` implementation:**
 
-| Role                    | File                                                     |
-|-------------------------|----------------------------------------------------------|
-| Implementation source   | `chapterchop/analyzers/even_split.py`                    |
-| Implementation tests    | `tests/analyzers/even_split/test_even_split_analyzer.py` |
-| Fixture                 | `tests/analyzers/even_split/test_even_split_analyzer.py` |
+| Role                    | File                                                          |
+|-------------------------|---------------------------------------------------------------|
+| Implementation source   | `chapterchop/analyzers/even_split.py`                         |
+| Implementation tests    | `tests/unit/analyzers/even_split/test_even_split_analyzer.py` |
+| Fixture                 | `tests/unit/analyzers/even_split/test_even_split_analyzer.py` |
 
 `EvenSplitAnalyzer` fixture is just a basic constructor invocation:
 ```
@@ -632,7 +658,21 @@ The implementation-specific component fixture is typically defined in the `tests
 def analyzer() -> EvenSplitAnalyzer:
     return EvenSplitAnalyzer(parts=4)
 ```
-Since it uses a hard-coded value, placing it together with the test definitions can be helpful in understanding the test case logic.
+Since it uses a hard-coded parameter value, placing it together with the test definitions can be helpful in understanding the test case logic. For this reason, the fixture is placed directly alongside the test definitions.
+
+
+### Integration Tests
+
+Integration tests verify that multiple Chapterchop components cooperate correctly.
+
+//TODO
+
+
+### End-to-End (E2E) Tests
+
+E2E tests verify Chapterchop from the perspective of its users.
+
+//TODO
 
 
 ## Typing policy for tests
